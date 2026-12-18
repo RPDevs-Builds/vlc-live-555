@@ -1,9 +1,9 @@
 /*****************************************************************************
- * VLCLyricEntry.h: synchronized lyric entry
+ * VLCLibraryDetailTracksTableView.m: MacOS X interface module
  *****************************************************************************
  * Copyright (C) 2026 VLC authors and VideoLAN
  *
- * Authors: Serhii Bykov <esphynox@gmail.com>
+ * Authors: Claudio Cambra <developer@claudiocambra.com>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,21 +20,22 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-#import <Foundation/Foundation.h>
+#import "VLCLibraryDetailTracksTableView.h"
 
-NS_ASSUME_NONNULL_BEGIN
+@implementation VLCLibraryDetailTracksTableView
 
-@interface VLCLyricEntry : NSObject
-
-@property (nonatomic, readonly) long long timeMs;
-@property (nonatomic, copy, readonly) NSString *text;
-
-- (nullable instancetype)initWithParts:(NSArray<NSString *> *)parts;
-- (instancetype)initWithTimeMs:(long long)timeMs text:(NSString *)text NS_DESIGNATED_INITIALIZER;
-- (instancetype)init NS_UNAVAILABLE;
-
-+ (NSArray<VLCLyricEntry *> *)entriesFromSYLTData:(nullable NSString *)data;
+- (void)layout
+{
+    [super layout];
+    NSTableColumn * const column = self.tableColumns.firstObject;
+    if (column != nil && self.numberOfRows > 0) {
+        // The enclosing scroll view is wider than the table.
+        const CGFloat columnInset = NSMinX([self frameOfCellAtColumn:0 row:0]);
+        const CGFloat width = MAX(column.minWidth, NSWidth(self.bounds) - 2 * columnInset);
+        if (column.width != width) {
+            column.width = width;
+        }
+    }
+}
 
 @end
-
-NS_ASSUME_NONNULL_END

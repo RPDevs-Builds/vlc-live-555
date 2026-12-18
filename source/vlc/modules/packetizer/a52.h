@@ -195,6 +195,8 @@ static inline int vlc_a52_header_ParseAc3( vlc_a52_header_t *p_header,
         p_header->i_chan_mode |= AOUT_CHANMODE_DOLBYSTEREO;
     if( bs->i_acmod == 0 )
         p_header->i_chan_mode |= AOUT_CHANMODE_DUALMONO;
+    if( bs->i_bsmod == 7 && bs->i_acmod >= 3 )
+        p_header->i_chan_mode |= AOUT_CHANMODE_KARAOKE;
 
     if( bs->i_lfeon )
         p_header->i_channels_conf |= AOUT_CHAN_LFE;
@@ -383,8 +385,8 @@ static inline int vlc_a52_header_Parse( vlc_a52_header_t *p_header,
         AOUT_CHAN_CENTER,
         AOUT_CHANS_2_0,
         AOUT_CHANS_3_0,
-        AOUT_CHANS_FRONT | AOUT_CHAN_REARCENTER, /* 2F1R */
-        AOUT_CHANS_FRONT | AOUT_CHANS_CENTER,    /* 3F1R */
+        AOUT_CHANS_3_0_BACK,                     /* 2F1R */
+        AOUT_CHANS_4_0_BACK,                     /* 3F1R */
         AOUT_CHANS_4_0,
         AOUT_CHANS_5_0,
     };

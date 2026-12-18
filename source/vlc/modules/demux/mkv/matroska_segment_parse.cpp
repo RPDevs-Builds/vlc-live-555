@@ -1982,6 +1982,12 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
         }
         S_CASE("V_PRORES") {
             vars.p_fmt->i_codec = VLC_CODEC_PRORES;
+            if( vars.p_tk->i_extra_data >= 4 )
+            {
+                vlc_fourcc_t fcc = GetFOURCC( vars.p_tk->p_extra_data );
+                if( vlc_fourcc_GetCodec( VIDEO_ES, fcc ) == VLC_CODEC_PRORES )
+                    vars.p_fmt->i_original_fourcc = fcc;
+            }
             fill_extra_data( vars.p_tk, 0 );
         }
         S_CASE("A_MS/ACM") {
@@ -2058,11 +2064,11 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                                     }
                                 }
                                 /* Well fill up with what we can */
-                                for( unsigned i = 0; pi_channels_aout[i] && i_missing != 0; i++ )
+                                for( unsigned i = 0; vlc_wave_channel_order[i] && i_missing != 0; i++ )
                                 {
-                                    if( !( i_channel_mask & pi_channels_aout[i] ) )
+                                    if( !( i_channel_mask & vlc_wave_channel_order[i] ) )
                                     {
-                                        i_channel_mask |= pi_channels_aout[i];
+                                        i_channel_mask |= vlc_wave_channel_order[i];
                                         i_missing--;
                                     }
                                 }
@@ -2080,7 +2086,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                             /* A dwChannelMask of 0 tells the audio device to render the first
                              * channel to the first port on the device, the second channel to the
                              * second port on the device, and so on. pi_default_channels is
-                             * different than pi_channels_aout. Indeed FLC/FRC must be treated a
+                             * different than vlc_wave_channel_order. Indeed FLC/FRC must be treated a
                              * SL/SR in that case. See "Default Channel Ordering" and "Details
                              * about dwChannelMask" from msdn */
 
@@ -2108,7 +2114,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
                                  p_fmt->i_codec == VLC_FOURCC('a','f','l','t') )
                             {
                                 p_tk->i_chans_to_reorder = aout_CheckChannelReorder(
-                                    pi_channels_aout, NULL,
+                                    vlc_wave_channel_order, NULL,
                                     i_channel_mask,
                                     p_tk->pi_chan_table );
                             }
@@ -2515,7 +2521,7 @@ bool matroska_segment_c::TrackInit( mkv_track_t * p_tk )
     {
         msg_Err( &sys.demuxer, "Error when trying to initiate track (codec: %s): %s",
           p_tk->codec.c_str(), e.what () );
-        return false;
+        p_tk->fmt.i_codec = VLC_CODEC_UNKNOWN;
     }
 
     return true;

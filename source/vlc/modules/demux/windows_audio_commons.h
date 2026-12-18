@@ -25,36 +25,6 @@
 #include <vlc_aout.h>
 #include <vlc_codecs.h>
 
-/* The order in which channels are found in WAVEFORMATEXTENSIBLE related formats
- * expressed as VLC channels, 0 terminated
- */
-static const uint32_t pi_channels_aout[] = {
-    AOUT_CHAN_LEFT, AOUT_CHAN_RIGHT,
-    AOUT_CHAN_CENTER, AOUT_CHAN_LFE,
-    AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT, AOUT_CHAN_REARCENTER,
-    AOUT_CHAN_MIDDLELEFT, AOUT_CHAN_MIDDLERIGHT,
-    0
-};
-
-/* WAVEFORMATEXTENSIBLE channels in pi_vlc_chan_order_wg4 order, 0 terminated
- */
-static const uint32_t pi_channels_in[] = {
-    WAVE_SPEAKER_FRONT_LEFT, WAVE_SPEAKER_FRONT_RIGHT,
-    WAVE_SPEAKER_SIDE_LEFT, WAVE_SPEAKER_SIDE_RIGHT,
-    WAVE_SPEAKER_BACK_LEFT, WAVE_SPEAKER_BACK_RIGHT, WAVE_SPEAKER_BACK_CENTER,
-    WAVE_SPEAKER_FRONT_CENTER, WAVE_SPEAKER_LOW_FREQUENCY,
-    0
-};
-
-/* WAVEFORMATEXTENSIBLE channels in WAVEFORMATEXTENSIBLE order, 0 terminated
- */
-static const uint32_t pi_channels_wfex[] = {
-    WAVE_SPEAKER_FRONT_LEFT, WAVE_SPEAKER_FRONT_RIGHT,
-    WAVE_SPEAKER_FRONT_CENTER, WAVE_SPEAKER_LOW_FREQUENCY,
-    WAVE_SPEAKER_BACK_LEFT, WAVE_SPEAKER_BACK_RIGHT, WAVE_SPEAKER_BACK_CENTER,
-    WAVE_SPEAKER_SIDE_LEFT, WAVE_SPEAKER_SIDE_RIGHT, 0
-};
-
 static const struct {
     uint32_t         wav_channel; // DWORD
     vlc_channel_mask vlc_channel;
@@ -99,6 +69,17 @@ static inline vlc_channel_mask windowsSpeakersToVLC(/*DWORD*/ uint32_t dwChannel
             i_physical_channels |= wfx_remapping[i].vlc_channel;
     }
     return i_physical_channels;
+}
+
+static inline /*DWORD*/ uint32_t VLCToWindowsSpeakers(vlc_channel_mask mask)
+{
+    uint32_t dwChannelMask = 0;
+    for (size_t i=0; i<ARRAY_SIZE(wfx_remapping); i++)
+    {
+        if (mask & wfx_remapping[i].vlc_channel)
+            dwChannelMask |= wfx_remapping[i].wav_channel;
+    }
+    return dwChannelMask;
 }
 
 #endif /*DMX_WINDOWS_AUDIO_COMMONS_H*/

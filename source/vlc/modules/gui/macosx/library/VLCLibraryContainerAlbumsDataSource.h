@@ -1,7 +1,7 @@
 /*****************************************************************************
- * VLCLibraryGroupsDataSource.h: MacOS X interface module
+ * VLCLibraryContainerAlbumsDataSource.h: MacOS X interface module
  *****************************************************************************
- * Copyright (C) 2024 VLC authors and VideoLAN
+ * Copyright (C) 2026 VLC authors and VideoLAN
  *
  * Authors: Claudio Cambra <developer@claudiocambra.com>
  *
@@ -20,13 +20,17 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
  *****************************************************************************/
 
-#import <Cocoa/Cocoa.h>
-
-#import "library/VLCLibraryAbstractGroupingDataSource.h"
+#import "library/audio-library/VLCLibraryAudioGroupDataSource.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface VLCLibraryGroupsDataSource : VLCLibraryAbstractGroupingDataSource
+extern NSString * const VLCLibraryContainerHeaderIdentifier;
+extern NSString * const VLCLibraryContainerTracksIdentifier;
+
+@interface VLCLibraryContainerAlbumsDataSource : VLCLibraryAudioGroupDataSource
+
+@property (nonatomic) NSView *pageHeader;
+@property (nonatomic, nullable) NSView *trackList;
 
 @end
 

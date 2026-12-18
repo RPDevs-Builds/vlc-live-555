@@ -352,6 +352,8 @@ libvideotoolbox_plugin_la_SOURCES = codec/videotoolbox/decoder.c \
                                     codec/videotoolbox/vp9_repack.h \
                                     packetizer/vp9_frame.c \
                                     packetizer/vp9_frame.h \
+                                    packetizer/prores_frame.c \
+                                    packetizer/prores_frame.h \
                                     packetizer/av1_obu.c \
                                     packetizer/av1_obu.h
 libvideotoolbox_plugin_la_CPPFLAGS = $(AM_CPPFLAGS) # Trigger MODULE_NAME declaration
@@ -406,6 +408,11 @@ if MERGE_FFMPEG
 libavcodec_plugin_la_SOURCES += demux/avformat/demux.c access/avio.c packetizer/avparser.c
 libavcodec_plugin_la_CFLAGS += $(AVFORMAT_CFLAGS) $(AVUTIL_CFLAGS)
 libavcodec_plugin_la_LIBADD += $(AVFORMAT_LIBS) $(AVUTIL_LIBS) $(LIBM)
+if HAVE_SWRESAMPLE
+libavcodec_plugin_la_SOURCES += audio_filter/channel_mixer/swresample.c audio_filter/channel_mixer/swresample.h
+libavcodec_plugin_la_CFLAGS += $(SWRESAMPLE_CFLAGS) -DHAS_SWRESAMPLE
+libavcodec_plugin_la_LIBADD += $(SWRESAMPLE_LIBS)
+endif
 if ENABLE_SOUT
 libavcodec_plugin_la_SOURCES += demux/avformat/mux.c
 endif
