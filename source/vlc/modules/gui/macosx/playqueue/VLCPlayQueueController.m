@@ -536,8 +536,7 @@ static const struct vlc_playlist_callbacks playlist_callbacks = {
 
 - (int)startPlayQueue
 {
-    const NSInteger selectedIndex = [_playQueueDataSource.tableView selectedRow];
-    return [self playItemAtIndex:selectedIndex];
+    return [self playItemAtIndex:_playQueueDataSource.selectedRow];
 }
 
 - (int)playPreviousItem
@@ -589,6 +588,28 @@ static const struct vlc_playlist_callbacks playlist_callbacks = {
     vlc_playlist_Lock(_p_playlist);
     vlc_playlist_Resume(_p_playlist);
     vlc_playlist_Unlock(_p_playlist);
+}
+
+- (void)toggleShuffle
+{
+    self.playbackOrder = self.playbackOrder == VLC_PLAYLIST_PLAYBACK_ORDER_RANDOM
+        ? VLC_PLAYLIST_PLAYBACK_ORDER_NORMAL
+        : VLC_PLAYLIST_PLAYBACK_ORDER_RANDOM;
+}
+
+- (void)cycleRepeatMode
+{
+    switch (self.playbackRepeat) {
+        case VLC_PLAYLIST_PLAYBACK_REPEAT_NONE:
+            self.playbackRepeat = VLC_PLAYLIST_PLAYBACK_REPEAT_CURRENT;
+            break;
+        case VLC_PLAYLIST_PLAYBACK_REPEAT_CURRENT:
+            self.playbackRepeat = VLC_PLAYLIST_PLAYBACK_REPEAT_ALL;
+            break;
+        case VLC_PLAYLIST_PLAYBACK_REPEAT_ALL:
+            self.playbackRepeat = VLC_PLAYLIST_PLAYBACK_REPEAT_NONE;
+            break;
+    }
 }
 
 - (void)setPlaybackOrder:(enum vlc_playlist_playback_order)playbackOrder
