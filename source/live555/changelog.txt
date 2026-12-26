@@ -1,3 +1,8 @@
+2026.12.26:
+- Fixed the "parseScaleHeader()" and "parseRangeHeader()" functions (used in the "RTSPServer"
+  implementation) to avoid parsing the wrong header if two or more "PLAY" commands are
+  pipelined together in a single TCP read.
+  (Thanks to Fangliang Xu for reporting this.)
 2026.12.25:
 - Updated the fix to the handling of the "reuse_connection" parameter in "REGISTER" commands,
   so that it now works correctly (I hope).
